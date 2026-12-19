@@ -54,3 +54,16 @@ footer span:nth-child(2) { color: var(--pink); font-size: 18px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+/* The WebGL scene supplies its own rotation and bloom. */
+canvas {
+  aspect-ratio: 700 / 720;
+  animation: none;
+}
+.flower-wrap {
+  width: min(600px, 88vw, 64vh);
+  filter: drop-shadow(0 0 24px #d95e9640);
+}
+@media (max-width: 480px) {
+  .flower-wrap { width: min(96vw, 62vh); }
+}

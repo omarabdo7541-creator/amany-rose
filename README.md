@@ -1,20 +1,21 @@
 # For Amany
 
-A romantic animated rose drawn from love messages in 129 languages. The supplied song loops in the background when the browser permits autoplay.
+An animated 3D rose with love messages in 129 languages, plus the supplied looping song.
 
-## Publish with GitHub Pages
+The petals are curved WebGL meshes textured with the messages. The rose rotates, gently blooms and responds to dragging. A flat rose is shown if WebGL is unavailable.
 
-1. Extract amany-rose.zip on your computer.
-2. On GitHub, choose New repository and create a public repository, for example amany-rose. Leave Add a README unchecked.
-3. Choose uploading an existing file, or Add file > Upload files.
-4. Open the extracted amany-rose folder. Upload index.html, style.css, rose.js, love-song.mp3 and README.md to the repository root. Commit the files.
-5. Open Settings > Pages. Under Build and deployment, choose Deploy from a branch. Select main and / (root), then Save.
-6. Wait for the Pages deployment. The address will appear in Settings > Pages. It normally looks like https://USERNAME.github.io/amany-rose/ .
+## Update an existing GitHub Pages site
 
-## Local preview
+1. Extract the ZIP.
+2. Open your amany-rose repository on GitHub.
+3. Choose Add file > Upload files.
+4. Upload all files from the extracted folder to the repository root. Replace the existing files when prompted.
+5. Commit changes. GitHub Pages will redeploy automatically if already enabled.
 
-Open index.html in a browser with the other files in the same folder.
+For a new site, use Settings > Pages > Deploy from a branch > main > / (root) > Save.
 
-Browsers can block audible autoplay until the first click, tap or key press. The page retries playback on the first interaction without showing a play button.
+## Audio
 
-The song is included as supplied. Make sure you have permission to publish it publicly.
+The song attempts autoplay and loops. Browsers may require a first tap or key press before audible playback. No play button is shown.
+
+Make sure you have permission to publish the supplied song.

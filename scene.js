@@ -128,6 +128,36 @@ const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({
   color:0xff86bf,size:.022,transparent:true,opacity:.42,depthWrite:false
 }));
 scene.add(dust);
+/* Floating words travel into the bloom as the petals open. */
+const wordSprites=[];
+for(let i=0;i<32;i++){
+  const label=L[(i*17)%L.length];
+  const tile=document.createElement("canvas");tile.width=512;tile.height=80;
+  const pen=tile.getContext("2d");
+  pen.font="500 32px "+FONT;pen.textAlign="center";pen.textBaseline="middle";
+  pen.shadowColor="#ff4f9d";pen.shadowBlur=12;pen.fillStyle="#ffd3e9";
+  pen.fillText(label,256,40,490);
+  const map=new THREE.CanvasTexture(tile);
+  const material=new THREE.SpriteMaterial({map,transparent:true,opacity:0,depthWrite:false});
+  const sprite=new THREE.Sprite(material);
+  scene.add(sprite);
+  const angle=i*2.39996, radius=2.3+(i%5)*.32;
+  wordSprites.push({sprite,angle,radius,phase:(i%8)*.085,scale:.7+(i%3)*.12});
+}
+function moveWords(t){
+  for(const w of wordSprites){
+    const cycle=t;
+    const local=cycle-.15-w.phase;
+    const u=Math.max(0,Math.min(1,local/3.5));
+    const e=u*u*u*(u*(u*6-15)+10);
+    const a=w.angle+u*1.25;
+    const r=w.radius*(1-e)+.18*e;
+    w.sprite.position.set(Math.cos(a)*r, .34+Math.sin(a)*r*.72, .25+(1-e)*.9);
+    w.sprite.scale.set(w.scale*(1-.6*e),w.scale*.156*(1-.6*e),1);
+    w.sprite.material.opacity=Math.min(1,u*7)*Math.min(1,(1-u)*5)*.9;
+    w.sprite.visible=u>0&&u<1;
+  }
+}
 const smooth=x=>{x=cl(x,0,1);return x*x*x*(x*(x*6-15)+10);};
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let W,H,full,close,drag=null, yaw=0,pitch=0,wantYaw=0,wantPitch=0;
@@ -183,6 +213,7 @@ function frame(now){
     target.y+dist*Math.sin(pt),target.z+dist*Math.cos(pt)*Math.cos(th));
   cam.lookAt(target);
   pl.position.copy(cam.position).add(new THREE.Vector3(0,1.2,0));
+  moveWords(t);
   dust.rotation.y=t*.014;
   nEl.textContent=Math.round(L.length*smooth(t/4));
   R.render(scene,cam);
@@ -193,3 +224,4 @@ const song=document.getElementById("song");
 function play(){const p=song.play();if(p)p.catch(()=>{});}
 play();
 for(const ev of ["pointerdown","touchend","keydown"])addEventListener(ev,play,{passive:true});
+

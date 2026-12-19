@@ -15,7 +15,16 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #cap b{display:block;font-size:clamp(34px,7vw,56px);font-weight:400;line-height:1.05}
 #cap span{font-size:clamp(13px,2.4vw,16px);color:var(--dim)}
 </style>
-</head>
+<style>
+#c{z-index:1}
+#cap{z-index:4}
+#love-atmosphere{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:2}
+.love-flash{position:absolute;white-space:nowrap;color:#ff9acb;font-family:Tahoma,"Segoe UI",sans-serif;font-weight:600;text-shadow:0 0 12px #f34c9b88;opacity:0;animation:loveFlash var(--dur) ease-in-out var(--delay) infinite}
+@keyframes loveFlash{0%,100%{opacity:0;transform:translateY(8px) scale(.96)}35%,65%{opacity:var(--alpha);transform:translateY(0) scale(1)}}
+.falling-petal{position:absolute;top:-12%;width:var(--size);height:calc(var(--size)*1.35);border-radius:80% 20% 65% 35%;background:linear-gradient(140deg,#ffc1df,#d6448a 48%,#65113f);box-shadow:inset 1px 1px 4px #ffd1e688;opacity:0;animation:fallPetal var(--dur) linear var(--delay) infinite}
+@keyframes fallPetal{0%{opacity:0;transform:translate(0,-5vh) rotate(0deg)}12%{opacity:.8}85%{opacity:.7}100%{opacity:0;transform:translate(var(--drift),120vh) rotate(430deg)}}
+@media(prefers-reduced-motion:reduce){.love-flash,.falling-petal{display:none}}
+</style></head>
 <body>
 <canvas id="c" role="img" aria-label="باقة من ثلاث ورود ثلاثية الأبعاد بتلاتها مكتوبة بكلمة بحبك بلغات العالم"></canvas>
 <div id="cap"><b id="n">Amany 🌹</b><span>لغة مختلفة بتقول لك: بحبك</span></div>
@@ -37,10 +46,10 @@ function tex(c0,c1,c2,tc,seed){
   const S=1024,c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");
   const gr=x.createLinearGradient(0,0,0,S);gr.addColorStop(0,c0);gr.addColorStop(.45,c1);gr.addColorStop(1,c2);
   x.fillStyle=gr;x.fillRect(0,0,S,S);
-  x.translate(0,S);x.rotate(-PI/2);x.font="600 13px "+FONT;x.textBaseline="middle";
-  const lh=14;
+  x.font="700 42px "+FONT;x.textBaseline="middle";
+  const lh=47;
   for(let r=0;r*lh<S;r++){
-    let s="";for(let i=0;s.length<260;i++)s+=L[(i+r*3+seed*11)%L.length]+"   ";
+    let s="";for(let i=0;s.length<260;i++)s+="بحبك يا أماني   "+L[(i+r*3+seed*11)%L.length]+"   ";
     x.fillStyle=tc+(.55+.4*((r*7+seed)%5)/4)+")";x.fillText(s,-rnd(0,200),r*lh+7);
   }
   const t=new THREE.CanvasTexture(c);t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());return t;
@@ -165,5 +174,23 @@ try{
   document.addEventListener("visibilitychange",()=>{if(!playing)return;if(document.hidden)ac.suspend();else ac.resume();});
 }catch(e){}
 </script>
-</body>
+<div id="love-atmosphere" aria-hidden="true"></div>
+<script>
+(()=>{
+ const layer=document.getElementById("love-atmosphere");
+ let seed=29;const rand=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+ for(let i=0;i<54;i++){
+  const el=document.createElement("span");el.className="love-flash";el.textContent="بحبك يا أماني يا أماني";
+  el.dir="rtl";el.style.left=(rand()*94-10)+"%";el.style.top=(rand()*94)+"%";
+  el.style.fontSize=(12+rand()*14)+"px";el.style.setProperty("--dur",(4+rand()*5)+"s");
+  el.style.setProperty("--delay",(-rand()*9)+"s");el.style.setProperty("--alpha",(.16+rand()*.28).toFixed(2));layer.appendChild(el);
+ }
+ for(let i=0;i<20;i++){
+  const el=document.createElement("i");el.className="falling-petal";el.style.left=(rand()*100)+"%";
+  el.style.setProperty("--size",(7+rand()*13)+"px");el.style.setProperty("--dur",(7+rand()*7)+"s");
+  el.style.setProperty("--delay",(-rand()*14)+"s");el.style.setProperty("--drift",(rand()*160-80)+"px");layer.appendChild(el);
+ }
+})();
+</script></body>
 </html>
+

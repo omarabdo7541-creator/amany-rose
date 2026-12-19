@@ -65,21 +65,36 @@ const mat=(map,c,em)=>new THREE.MeshStandardMaterial({map,color:c,emissive:0x400
 const gmat=()=>new THREE.MeshStandardMaterial({map:GT,emissive:0x0a3a1c,emissiveMap:GT,emissiveIntensity:.5,roughness:.6,side:THREE.DoubleSide,transparent:true,opacity:0});
 
 
-/* Precompute closed and open petals once. The GPU interpolates their shapes. */
+/* Interpolate precomputed petal vertices on the CPU for broad WebGL compatibility. */
 petals.forEach(p=>{
   fillPetal(p,0);
+  p.closed=Float32Array.from(p.g.attributes.position.array);
+  p.closedNormal=Float32Array.from(p.g.attributes.normal.array);
   const end=sheet();
   fillPetal({...p,g:end},1);
-  p.g.morphAttributes.position=[end.getAttribute("position")];
-  p.g.morphAttributes.normal=[end.getAttribute("normal")];
+  p.open=Float32Array.from(end.attributes.position.array);
+  p.openNormal=Float32Array.from(end.attributes.normal.array);
+  p.g.attributes.position.setUsage(THREE.DynamicDrawUsage);
+  p.g.attributes.normal.setUsage(THREE.DynamicDrawUsage);
 });
+function setBloom(p,b){
+  if(p.lastBloom===b)return;
+  p.lastBloom=b;
+  const pos=p.g.attributes.position, norm=p.g.attributes.normal;
+  for(let i=0;i<pos.array.length;i++){
+    pos.array[i]=p.closed[i]+(p.open[i]-p.closed[i])*b;
+    norm.array[i]=p.closedNormal[i]+(p.openNormal[i]-p.closedNormal[i])*b;
+  }
+  pos.needsUpdate=true;norm.needsUpdate=true;
+}
 const rose=new THREE.Group();
 scene.add(rose);
 const flyers=[];
 petals.forEach(p=>{
   const material=mat(PT[p.k%3],new THREE.Color().setHSL(.93,.35+.3*p.t,.62+.38*(1-p.t)),.55);
-  material.morphNormals=true;
+
   const m=new THREE.Mesh(p.g,material);
+  m.frustumCulled=false;
   const direction=new THREE.Vector3(rnd(-1,1),rnd(-.6,1),rnd(-1,1)).normalize().multiplyScalar(rnd(5,8));
   flyers.push({m,p,direction,spin:new THREE.Vector3(rnd(-2,2),rnd(-2,2),rnd(-2,2))});
   rose.add(m);
@@ -150,8 +165,11 @@ function frame(now){
     m.position.copy(direction).multiplyScalar(1-arrive);
     m.rotation.set(spin.x*(1-arrive),spin.y*(1-arrive),spin.z*(1-arrive));
     m.scale.setScalar(.35+.65*arrive);
-    m.morphTargetInfluences[0]=bloom;
+    setBloom(p,bloom);
     m.material.opacity=smooth(arrive*1.7);
+    if(arrive>=1 && m.material.transparent){
+      m.material.transparent=false;m.material.needsUpdate=true;
+    }
   }
   for(const f of fades)f.material.opacity=smooth((t-f.delay)/2.1);
   rose.rotation.y=.07*Math.sin(t*.55);

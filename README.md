@@ -1,21 +1,11 @@
-# For Amany
+# Amany 🌹
 
-An animated 3D rose with love messages in 129 languages, plus the supplied looping song.
+One animated 3D rose, using the supplied reference's curved petal shape.
 
-The petals are curved WebGL meshes textured with the messages. The rose rotates, gently blooms and responds to dragging. A flat rose is shown if WebGL is unavailable.
+The petals assemble and bloom, with a gently moving camera and a close-up of the lettering. Petal shapes are precomputed and interpolated by the GPU. Drag to orbit. Reduced-motion preferences are respected.
 
-## Update an existing GitHub Pages site
+## GitHub Pages
 
-1. Extract the ZIP.
-2. Open your amany-rose repository on GitHub.
-3. Choose Add file > Upload files.
-4. Upload all files from the extracted folder to the repository root. Replace the existing files when prompted.
-5. Commit changes. GitHub Pages will redeploy automatically if already enabled.
+Extract the ZIP and upload every file to the root of your existing repository. Replace index.html when prompted and commit the changes. Pages will redeploy at the same address.
 
-For a new site, use Settings > Pages > Deploy from a branch > main > / (root) > Save.
-
-## Audio
-
-The song attempts autoplay and loops. Browsers may require a first tap or key press before audible playback. No play button is shown.
-
-Make sure you have permission to publish the supplied song.
+The song attempts autoplay and loops. Browsers may require the first tap before allowing sound.

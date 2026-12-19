@@ -46,7 +46,7 @@
       vec3 N = normalize(n);
       if (!gl_FrontFacing) N = -N;
       vec3 L = normalize(vec3(-0.7, 1.2, 1.5));
-      vec3 V = normalize(vec3(0.0, 1.05, 4.5) - world);
+      vec3 V = normalize(vec3(0.0, 0.22, 4.15) - world);
       float diffuse = max(dot(N, L), 0.0);
       float rim = pow(1.0 - abs(dot(N, V)), 2.2);
       float shine = pow(max(dot(N, normalize(L + V)), 0.0), 18.0);
@@ -54,9 +54,9 @@
       float glint = 0.92 + 0.08 * sin(world.y * 11.0 + world.x * 4.0 + time);
       vec3 dark = mix(vec3(0.13, 0.018, 0.065), vec3(0.025, 0.095, 0.045), green);
       vec3 rose = mix(vec3(0.96, 0.32, 0.59), vec3(0.43, 0.75, 0.43), green);
-      vec3 col = dark * (0.65 + diffuse * 0.8);
-      col += rose * (0.04 + 0.12 * diffuse + 0.10 * rim);
-      col += rose * ink * (0.48 + 0.51 * diffuse + 0.32 * rim + 0.14 * shine) * glint;
+      vec3 col = dark * (0.42 + diffuse * 0.35);
+      col += rose * (0.015 + 0.035 * diffuse + 0.025 * rim);
+      col += rose * ink * (0.76 + 0.42 * diffuse + 0.20 * rim + 0.12 * shine) * glint;
       gl_FragColor = vec4(col, 1.0);
     }`;
   function shader(type, source) {
@@ -79,7 +79,7 @@
   atlas.width = atlas.height = 1024;
   const ink = atlas.getContext('2d');
   ink.fillStyle = '#fff';
-  ink.font = '500 20px "Segoe UI", Arial, sans-serif';
+  ink.font = '600 21px "Segoe UI", Arial, sans-serif';
   ink.textBaseline = 'middle';
   for (let row = 0; row < 46; row++) {
     let x = -((row * 37) % 135);
@@ -131,12 +131,11 @@
   }
   const tau = Math.PI*2;
   const rings = [
-    {n:8, r:1.05, top:.08, base:-.94, phase:.1, spread:.72},
-    {n:7, r:.82, top:.39, base:-.88, phase:.48, spread:.72},
-    {n:6, r:.60, top:.62, base:-.82, phase:.16, spread:.75},
-    {n:5, r:.40, top:.79, base:-.76, phase:.69, spread:.79},
-    {n:4, r:.23, top:.88, base:-.70, phase:.24, spread:.86},
-    {n:3, r:.10, top:.91, base:-.65, phase:.70, spread:.94}
+    {n:7, r:1.04, depth:0, phase:.13, spread:.69},
+    {n:6, r:.78, depth:.16, phase:.55, spread:.72},
+    {n:5, r:.54, depth:.31, phase:.19, spread:.76},
+    {n:4, r:.34, depth:.43, phase:.72, spread:.81},
+    {n:3, r:.18, depth:.53, phase:.27, spread:.88}
   ];
   let serial=0;
   for (const ring of rings) {
@@ -146,34 +145,32 @@
       const r = ring.r*(1+.045*variation);
       surface((uu,v) => {
         const u = uu*2-1;
-        const fan = .10 + .90*Math.sin(v*Math.PI/2);
-        const a = angle + u*(tau/ring.n)*ring.spread*fan + .46*(1-v);
-        const curl = Math.pow(v,8);
-        const radius = .035*(1-v) + r*Math.pow(Math.sin(v*Math.PI/2),.86)
-          + r*.13*curl + r*.045*u*u*v;
-        const y = ring.base + (ring.top-ring.base)*v
-          - (.18*ring.r+.025)*u*u*v*v
-          + .035*ring.r*Math.cos(u*Math.PI*2)*curl + .035*variation*v;
-        return [Math.sin(a)*radius, y, Math.cos(a)*radius];
+        const fan = .12 + .88*Math.sin(v*Math.PI/2);
+        const a = angle + u*(tau/ring.n)*ring.spread*fan + .62*(1-v);
+        const radius = r*(.08+.92*v)*(1-.19*u*u*v*v)
+          + .025*r*Math.cos(u*Math.PI*2)*Math.pow(v,7);
+        const depth = ring.depth + .12*r*Math.sin(v*Math.PI)
+          + .13*r*u*u*v + .12*r*u*v + .075*r*Math.pow(v,8);
+        return [Math.sin(a)*radius, Math.cos(a)*radius*1.05, depth];
       }, 36, 30, false, serial++*.173);
     }
   }
   surface((u,v) => {
-    const a=u*tau, y=-.89-v*.86, x=.055*Math.sin(v*Math.PI);
-    return [x+Math.cos(a)*.024, y, Math.sin(a)*.024];
+    const a=u*tau, y=-.78-v*.52, x=.035*Math.sin(v*Math.PI);
+    return [x+Math.cos(a)*.021, y, -.10+Math.sin(a)*.021];
   }, 12, 28, true, .1);
   for (const side of [-1,1]) {
     surface((uu,v) => {
       const u=uu*2-1, width=Math.sin(v*Math.PI)*.115;
-      return [side*(v*.56), -1.36+v*.28+u*width*.8,
-        u*width*.85 + .06*Math.sin(v*Math.PI)];
+      return [side*(v*.31), -1.12+v*.13+u*width*.40,
+        -.10+u*width*.45 + .03*Math.sin(v*Math.PI)];
     }, 16, 24, true, side*.2);
   }
   const loc = name => gl.getUniformLocation(program,name);
   const uniforms = {projection:loc('projection'),view:loc('view'),model:loc('model'),green:loc('green'),time:loc('time'),bloom:loc('bloom')};
   const attributes = ['position','normal','uv'].map(x => gl.getAttribLocation(program,x));
   attributes.forEach(x => gl.enableVertexAttribArray(x));
-  const eye=[0,1.05,4.5], target=[0,-.34,0];
+  const eye=[0,.22,4.15], target=[0,-.12,0];
   const z=unit(sub(eye,target)), x=unit(cross([0,1,0],z)), y=cross(z,x);
   const view = new Float32Array([x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0, -dot(x,eye),-dot(y,eye),-dot(z,eye),1]);
   gl.uniformMatrix4fv(uniforms.view,false,view);
@@ -202,7 +199,7 @@
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     const f=1/Math.tan(37*Math.PI/360), aspect=w/h, near=.1, far=30;
     const projection = new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)/(near-far),-1, 0,0,2*far*near/(near-far),0]);
-    const a=t*.27+dragAngle, c=Math.cos(a), s=Math.sin(a);
+    const a=.38*Math.sin(t*.65)+dragAngle, c=Math.cos(a), s=Math.sin(a);
     const model = new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
     gl.uniformMatrix4fv(uniforms.projection,false,projection);
     gl.uniformMatrix4fv(uniforms.model,false,model);
@@ -221,4 +218,5 @@
   }
   requestAnimationFrame(render);
 })();
+
 
